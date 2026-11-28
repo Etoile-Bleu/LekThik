@@ -15,6 +15,7 @@ use crate::events::*;
 use crate::handlers::*;
 use crate::notify::notify_changes;
 use crate::rate_limit::{RateLimiter, rate_limit};
+use crate::remember::restore_remembered_session;
 use crate::security_headers::with_api_security_headers;
 use crate::state::AppState;
 
@@ -183,7 +184,11 @@ pub fn build(state: AppState) -> Router {
             .merge(boards_router(state.clone()))
             .merge(media_router())
             .merge(account_router())
-            .merge(calendar_router()),
+            .merge(calendar_router())
+            .layer(middleware::from_fn_with_state(
+                state.clone(),
+                restore_remembered_session,
+            )),
     );
 
     let (router, api) = OpenApiRouter::<AppState>::with_openapi(ApiDoc::openapi())

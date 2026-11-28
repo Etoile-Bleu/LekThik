@@ -2,6 +2,7 @@ mod account;
 pub mod boards;
 mod mailer;
 mod preferences;
+mod remember_token;
 mod session;
 mod user;
 mod verification_code;
@@ -15,6 +16,7 @@ pub use preferences::{
     BoardPreferences, CardDisplay, ColorVision, Density, LetterSpacing, MAX_BOARD_PREFERENCES,
     Motion, Preferences, PreferencesError, PreferencesRepo, ReadingFont, TextSize, Theme,
 };
+pub use remember_token::{RememberTokenRepo, RememberTokenRepoError, Rotation};
 pub use session::{TokenError, TokenIssuer};
 pub use user::{CreateUserError, NewUser, User, UserRepo, UserRepoError};
 pub use verification_code::{VerificationCodeRepo, VerificationCodeRepoError, VerificationPurpose};
@@ -25,6 +27,8 @@ pub use account::MockAccountRepo;
 pub use mailer::MockMailer;
 #[cfg(feature = "test-utils")]
 pub use preferences::MockPreferencesRepo;
+#[cfg(feature = "test-utils")]
+pub use remember_token::MockRememberTokenRepo;
 #[cfg(feature = "test-utils")]
 pub use user::MockUserRepo;
 #[cfg(feature = "test-utils")]

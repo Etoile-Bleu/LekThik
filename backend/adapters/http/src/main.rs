@@ -4,7 +4,7 @@ use std::sync::Arc;
 use adapters_db::{
     PgAccountRepo, PgBlockImageRepo, PgBoardRepo, PgCardRepo, PgCommentRepo, PgFieldRepo,
     PgInvitationRepo, PgLabelRepo, PgListRepo, PgLocator, PgMemberRepo, PgPollRepo,
-    PgPreferencesRepo, PgUserRepo, PgVerificationCodeRepo, PgWorkspaceRepo,
+    PgPreferencesRepo, PgRememberTokenRepo, PgUserRepo, PgVerificationCodeRepo, PgWorkspaceRepo,
 };
 use adapters_image::ImageCrateSanitizer;
 use adapters_mail::{MailSender, SmtpMailer};
@@ -46,6 +46,7 @@ async fn main() -> anyhow::Result<()> {
         verification_code_repo: Arc::new(PgVerificationCodeRepo::new(pool.clone())),
         mailer: Arc::new(mailer),
         token_issuer: Arc::new(JwtTokenIssuer::new(jwt_secret)),
+        remember_token_repo: Arc::new(PgRememberTokenRepo::new(pool.clone())),
         workspace_repo: Arc::new(PgWorkspaceRepo::new(pool.clone())),
         board_repo: Arc::new(PgBoardRepo::new(pool.clone())),
         list_repo: Arc::new(PgListRepo::new(pool.clone())),
