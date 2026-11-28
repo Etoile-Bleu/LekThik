@@ -16,9 +16,11 @@ pub use boards::{
 };
 pub use preferences::{GetPreferences, SavePreferences};
 pub use user::{
-    CalendarFeedError, DeleteAccount, ExportAccount, GetCalendarFeed, GetCalendarToken,
-    GetCurrentUser, GetCurrentUserError, IssueVerificationCode, IssueVerificationCodeError,
-    LoginUser, LoginUserError, RegenerateCalendarToken, RegisterUser, RegisterUserError,
-    RegisteredUser, RequestPasswordReset, ResendEmailVerification, ResetPassword,
-    ResetPasswordError, RevokeCalendarToken, VerifyEmail, VerifyEmailError,
+    CalendarFeedError, DeleteAccount, ExportAccount, ForgetAllRememberedSessions,
+    ForgetRememberToken, GetCalendarFeed, GetCalendarToken, GetCurrentUser, GetCurrentUserError,
+    IssueVerificationCode, IssueVerificationCodeError, LoginUser, LoginUserError,
+    REMEMBER_ROTATION_GRACE_SECONDS, REMEMBER_TTL_SECONDS, RedeemRememberToken, RedeemedSession,
+    RegenerateCalendarToken, RegisterUser, RegisterUserError, RegisteredUser, RememberUser,
+    RequestPasswordReset, ResendEmailVerification, ResetPassword, ResetPasswordError,
+    RevokeCalendarToken, VerifyEmail, VerifyEmailError,
 };

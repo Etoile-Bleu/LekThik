@@ -4,12 +4,15 @@ use domain::boards::{
     BlockImageRepo, BoardRepo, CardRepo, CommentRepo, FieldRepo, ImageSanitizer, InvitationRepo,
     LabelRepo, ListRepo, Locator, MemberRepo, PollRepo, WorkspaceRepo,
 };
-use domain::{Mailer, PreferencesRepo, TokenIssuer, UserRepo, VerificationCodeRepo};
+use domain::{
+    Mailer, PreferencesRepo, RememberTokenRepo, TokenIssuer, UserRepo, VerificationCodeRepo,
+};
 
 use crate::events::EventHub;
 use crate::presence::PresenceHub;
 
 pub const SESSION_COOKIE: &str = "session";
+pub const REMEMBER_COOKIE: &str = "remember";
 
 #[derive(Clone)]
 pub struct AppState {
@@ -17,6 +20,7 @@ pub struct AppState {
     pub verification_code_repo: Arc<dyn VerificationCodeRepo>,
     pub mailer: Arc<dyn Mailer>,
     pub token_issuer: Arc<dyn TokenIssuer>,
+    pub remember_token_repo: Arc<dyn RememberTokenRepo>,
     pub workspace_repo: Arc<dyn WorkspaceRepo>,
     pub board_repo: Arc<dyn BoardRepo>,
     pub list_repo: Arc<dyn ListRepo>,

@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use adapters_db::{
     PgAccountRepo, PgBlockImageRepo, PgBoardRepo, PgCardRepo, PgCommentRepo, PgFieldRepo,
     PgInvitationRepo, PgLabelRepo, PgListRepo, PgLocator, PgMemberRepo, PgPollRepo,
-    PgPreferencesRepo, PgUserRepo, PgVerificationCodeRepo, PgWorkspaceRepo,
+    PgPreferencesRepo, PgRememberTokenRepo, PgUserRepo, PgVerificationCodeRepo, PgWorkspaceRepo,
 };
 use adapters_image::ImageCrateSanitizer;
 use async_trait::async_trait;
@@ -229,6 +229,12 @@ pub async fn spawn_app_with_mailer() -> anyhow::Result<(
     .execute(&pool)
     .await?;
 
+    sqlx::raw_sql(include_str!(
+        "../../../../migrations/025_add_remember_tokens.sql"
+    ))
+    .execute(&pool)
+    .await?;
+
     let mailer = Arc::new(RecordingMailer::default());
 
     let state = AppState {
@@ -238,6 +244,7 @@ pub async fn spawn_app_with_mailer() -> anyhow::Result<(
         token_issuer: Arc::new(JwtTokenIssuer::new(SecretString::from(
             "test-secret".to_string(),
         ))),
+        remember_token_repo: Arc::new(PgRememberTokenRepo::new(pool.clone())),
         workspace_repo: Arc::new(PgWorkspaceRepo::new(pool.clone())),
         board_repo: Arc::new(PgBoardRepo::new(pool.clone())),
         list_repo: Arc::new(PgListRepo::new(pool.clone())),
@@ -322,6 +329,37 @@ pub fn login_request(email: &str, password: &str) -> anyhow::Result<Request<Body
                 json!({ "email": email, "password": password }).to_string(),
             ))?,
     ))
+}
+
+pub fn login_request_remembering(
+    email: &str,
+    password: &str,
+    remember_me: serde_json::Value,
+) -> anyhow::Result<Request<Body>> {
+    json_post(
+        "/api/auth/login",
+        json!({ "email": email, "password": password, "remember_me": remember_me }),
+    )
+}
+
+pub fn set_cookies(response: &axum::response::Response) -> Vec<String> {
+    response
+        .headers()
+        .get_all(header::SET_COOKIE)
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .map(str::to_string)
+        .collect()
+}
+
+pub fn set_cookie_named(response: &axum::response::Response, name: &str) -> Option<String> {
+    set_cookies(response)
+        .into_iter()
+        .find(|cookie| cookie.starts_with(&format!("{name}=")))
+}
+
+pub fn cookie_pair(set_cookie: &str) -> Option<String> {
+    set_cookie.split(';').next().map(str::to_string)
 }
 
 pub fn me_request(session_cookie: Option<&str>) -> anyhow::Result<Request<Body>> {
