@@ -6,6 +6,7 @@ import { useBoardStore } from './boardStore';
 import { useInvitationStore } from './invitationStore';
 import { useMembersStore } from './membersStore';
 import { myCardsAreWatched, useMyCardsStore } from './myCardsStore';
+import { useNotificationStore } from './notificationStore';
 import { usePrefsStore } from './prefsStore';
 import { refreshPresenceSoon } from './presenceStore';
 import { useWorkspaceStore } from './workspaceStore';
@@ -43,6 +44,7 @@ function parse(event: Event): ChangePayload | null {
 function refreshAll() {
   void useWorkspaceStore.getState().load();
   void useInvitationStore.getState().load();
+  void useNotificationStore.getState().load();
   void useMembersStore.getState().refresh();
   void useBoardStore.getState().refresh();
   if (myCardsAreWatched()) void useMyCardsStore.getState().refresh();
@@ -146,6 +148,11 @@ export function startRealtime(): () => void {
 
   source.addEventListener('invitations', () => {
     void useInvitationStore.getState().load();
+  });
+
+  // Somebody mentioned me, or I read a mention in another tab.
+  source.addEventListener('notifications', () => {
+    void useNotificationStore.getState().load();
   });
 
   // The stream can survive a dropped connection that fetches did not, so catch up when the
