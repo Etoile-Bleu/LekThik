@@ -17,6 +17,7 @@ export function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
@@ -28,7 +29,7 @@ export function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      await loginUser(email, password);
+      await loginUser(email, password, rememberMe);
       await checkSession();
       navigate(next ?? '/dashboard');
     } catch (submitError) {
@@ -76,9 +77,21 @@ export function LoginPage() {
             />
           </div>
 
-          <p className="auth__aside">
-            <Link to="/forgot-password">Forgot your password?</Link>
-          </p>
+          <div className="auth__options">
+            <label className="auth__remember" htmlFor="login-remember">
+              <input
+                id="login-remember"
+                name="remember"
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(event) => setRememberMe(event.target.checked)}
+              />
+              Remember me
+            </label>
+            <Link className="auth__options-link" to="/forgot-password">
+              Forgot your password?
+            </Link>
+          </div>
 
           {notice && !error && <p className="auth__success">{notice}</p>}
           {error && <p className="auth__error">{error}</p>}

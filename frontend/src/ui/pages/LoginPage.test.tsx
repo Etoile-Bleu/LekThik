@@ -39,6 +39,30 @@ describe('LoginPage', () => {
     );
   });
 
+  it('signs in for the browser session when remember me is left unchecked', async () => {
+    vi.mocked(loginUser).mockResolvedValueOnce(undefined);
+    renderPage();
+
+    expect(screen.getByRole('checkbox', { name: 'Remember me' })).not.toBeChecked();
+    submit();
+
+    await vi.waitFor(() =>
+      expect(loginUser).toHaveBeenCalledWith('matheo@example.com', 'a-strong-password', false)
+    );
+  });
+
+  it('asks for a remembered session when remember me is checked', async () => {
+    vi.mocked(loginUser).mockResolvedValueOnce(undefined);
+    renderPage();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Remember me' }));
+    submit();
+
+    await vi.waitFor(() =>
+      expect(loginUser).toHaveBeenCalledWith('matheo@example.com', 'a-strong-password', true)
+    );
+  });
+
   it('shows the notice passed by the previous page', () => {
     renderPage({ notice: 'Email verified. You can sign in now.' });
 

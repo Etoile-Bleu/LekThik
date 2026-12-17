@@ -40,6 +40,9 @@ pub struct LoginUserRequestDto {
     pub email: String,
     #[validate(length(min = 1))]
     pub password: String,
+    #[serde(default)]
+    #[schema(default = false)]
+    pub remember_me: bool,
 }
 
 #[derive(Deserialize, Validate, ToSchema)]

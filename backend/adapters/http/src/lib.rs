@@ -9,6 +9,7 @@ pub mod jwt;
 pub mod notify;
 pub mod presence;
 pub mod rate_limit;
+pub mod remember;
 pub mod router;
 pub mod security_headers;
 pub mod state;

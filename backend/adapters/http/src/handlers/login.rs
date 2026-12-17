@@ -1,19 +1,20 @@
-use application::{LoginUser, LoginUserError};
+use application::{LoginUser, LoginUserError, RememberUser};
 use axum::Json;
 use axum::extract::State;
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use validator::Validate;
 
 use crate::dto::{ErrorResponseDto, LoginUserRequestDto};
-use crate::state::{AppState, SESSION_COOKIE};
+use crate::remember::{append_cookie, remember_cookie, session_cookie};
+use crate::state::AppState;
 
 #[utoipa::path(
     post,
     path = "/auth/login",
     tag = "auth",
     summary = "Log in with email and password",
-    description = "Verifies the password against the stored argon2 hash and sets a session cookie carrying a short-lived JWT.",
+    description = "Verifies the password against the stored argon2 hash and sets a session cookie carrying a short-lived JWT, which ends with the browser. With `remember_me`, it also sets a `remember` cookie (HttpOnly, Secure, SameSite=Lax, thirty days) holding a random token stored only as a hash: when the session is gone, the next API call restores it from that cookie and rotates the token.",
     request_body = LoginUserRequestDto,
     responses(
         (status = 204, description = "Session cookie set"),
@@ -86,13 +87,32 @@ pub async fn login_user(
         }
     };
 
+    let remember_token = if payload.remember_me {
+        match RememberUser::new(state.remember_token_repo.clone())
+            .execute(user.id)
+            .await
+        {
+            Ok(remember_token) => Some(remember_token),
+            Err(error) => {
+                eprintln!("remembering the session failed: {error}");
+
+                return (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponseDto {
+                        message: "internal server error".to_string(),
+                    }),
+                )
+                    .into_response();
+            }
+        }
+    } else {
+        None
+    };
+
     let mut response = StatusCode::NO_CONTENT.into_response();
-    response.headers_mut().append(
-        header::SET_COOKIE,
-        HeaderValue::from_str(&format!(
-            "{SESSION_COOKIE}={token}; HttpOnly; Secure; SameSite=Lax; Path=/"
-        ))
-        .unwrap_or(HeaderValue::from_static("")),
-    );
+    append_cookie(&mut response, &session_cookie(&token));
+    if let Some(remember_token) = remember_token {
+        append_cookie(&mut response, &remember_cookie(&remember_token));
+    }
     response
 }

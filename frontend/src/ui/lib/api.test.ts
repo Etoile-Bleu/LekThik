@@ -59,6 +59,20 @@ describe('api', () => {
     );
   });
 
+  it('sends remember_me with the login', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, {}));
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, {}));
+
+    await loginUser('mathéo@example.com', 'test-fixture-password', true);
+    await loginUser('mathéo@example.com', 'test-fixture-password');
+
+    const bodies = vi
+      .mocked(fetch)
+      .mock.calls.slice(-2)
+      .map(([, init]) => JSON.parse(String(init?.body)) as { remember_me: boolean });
+    expect(bodies.map((body) => body.remember_me)).toEqual([true, false]);
+  });
+
   it('posts to the logout endpoint', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, {}));
 

@@ -1,4 +1,4 @@
-use application::{ResetPassword, ResetPasswordError};
+use application::{ForgetAllRememberedSessions, ResetPassword, ResetPasswordError};
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
@@ -13,7 +13,7 @@ use crate::state::AppState;
     path = "/auth/reset-password",
     tag = "auth",
     summary = "Reset a password with an emailed code",
-    description = "Checks the six digit reset code and replaces the password with an argon2 hash. A code expires after ten minutes, works once and is locked after five wrong attempts.",
+    description = "Checks the six digit reset code and replaces the password with an argon2 hash. A code expires after ten minutes, works once and is locked after five wrong attempts. Every remembered session of the account is revoked.",
     request_body = ResetPasswordRequestDto,
     responses(
         (status = 204, description = "Password updated"),
@@ -43,7 +43,15 @@ pub async fn reset_password(
         .execute(&payload.email, &payload.code, &payload.password)
         .await
     {
-        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Ok(()) => {
+            if let Err(error) = ForgetAllRememberedSessions::new(state.remember_token_repo.clone())
+                .execute(&payload.email)
+                .await
+            {
+                eprintln!("revoking remembered sessions after a reset failed: {error}");
+            }
+            StatusCode::NO_CONTENT.into_response()
+        }
         Err(error @ ResetPasswordError::InvalidCode) => (
             StatusCode::BAD_REQUEST,
             Json(ErrorResponseDto {

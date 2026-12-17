@@ -105,10 +105,14 @@ export async function registerUser(
   });
 }
 
-export async function loginUser(email: string, password: string): Promise<void> {
+export async function loginUser(
+  email: string,
+  password: string,
+  rememberMe = false
+): Promise<void> {
   await request('/api/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, remember_me: rememberMe }),
   });
 }
 
