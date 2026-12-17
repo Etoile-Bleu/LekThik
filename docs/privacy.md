@@ -20,6 +20,7 @@ whoever runs it. It describes how the code behaves today, so it changes with the
 | Settings (theme, text size, layout, per board view) | Making the app fit the person | The person | Until the account is deleted |
 | Workspaces, boards, lists, cards, labels, notes, links | The work itself | Members of the workspace, by role | Until deleted by a member allowed to |
 | Comments on cards | Talking about the work | Members of the workspace | Until deleted by their author or an admin, or with the card |
+| Notifications (who mentioned you, on which card, and when) | Telling you that someone is talking to you | Only the person mentioned, and only while they still belong to the workspace | Until the comment or the card is deleted, or the account is deleted |
 | History of a card (who moved, renamed, dated, labelled or assigned it, and when) | Knowing how the work got here | Members of the workspace | The latest 200 lines of a card, or until the card is deleted |
 | Custom fields of a board and the values filled in on its cards (text, number, date, choice, checkbox, link) | Describing the work beyond title and labels | Members of the workspace | Values: until changed, or with the card or the field. Fields: until deleted by an admin |
 | Pictures | Image blocks | Members of the workspace | Deleted with their block, board or workspace |
@@ -56,7 +57,9 @@ The token is kept as plain text next to your account, the same as any other addr
 - When an account is deleted, its comments and the lines of history it caused stay, because they are
   part of other people's conversation, but they lose their author and are shown as written by a
   deleted user. The database does this on its own (`ON DELETE SET NULL`), and it is tested.
-- A mention only highlights a name in the text. It sends nothing to the person.
+- A mention highlights a name in the text and adds a notification to the inbox of that person, if
+  they belong to the workspace. It sends no email. Reading it only sets a read time, and the inbox
+  shows the latest 50.
 - A comment being written is kept as a draft in the browser (`lekthik.comment-draft.<card>`) so it is
   not lost, and removed when the comment is posted. It never reaches the server before that.
 
