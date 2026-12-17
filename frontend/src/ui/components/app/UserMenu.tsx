@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { logoutUser } from '@lib/api';
 import { resetMyCards } from '@lib/myCardsStore';
+import { useNotificationStore } from '@lib/notificationStore';
 import { usePrefsStore } from '@lib/prefsStore';
 import { useAuthStore } from '@lib/authStore';
 import { useBoardStore } from '@lib/boardStore';
@@ -27,6 +28,7 @@ export function UserMenu() {
     useWorkspaceStore.getState().reset();
     useBoardStore.getState().reset();
     usePrefsStore.getState().reset();
+    useNotificationStore.getState().reset();
     resetMyCards();
     clearUser();
     navigate('/');
