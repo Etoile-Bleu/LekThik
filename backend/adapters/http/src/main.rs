@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use adapters_db::{
     PgAccountRepo, PgBlockImageRepo, PgBoardRepo, PgCardRepo, PgCommentRepo, PgFieldRepo,
-    PgInvitationRepo, PgLabelRepo, PgListRepo, PgLocator, PgMemberRepo, PgPollRepo,
-    PgPreferencesRepo, PgUserRepo, PgVerificationCodeRepo, PgWorkspaceRepo,
+    PgInvitationRepo, PgLabelRepo, PgListRepo, PgLocator, PgMemberRepo, PgNotificationRepo,
+    PgPollRepo, PgPreferencesRepo, PgUserRepo, PgVerificationCodeRepo, PgWorkspaceRepo,
 };
 use adapters_image::ImageCrateSanitizer;
 use adapters_mail::{MailSender, SmtpMailer};
@@ -53,6 +53,7 @@ async fn main() -> anyhow::Result<()> {
         image_sanitizer: Arc::new(ImageCrateSanitizer::new()),
         card_repo: Arc::new(PgCardRepo::new(pool.clone())),
         comment_repo: Arc::new(PgCommentRepo::new(pool.clone())),
+        notification_repo: Arc::new(PgNotificationRepo::new(pool.clone())),
         field_repo: Arc::new(PgFieldRepo::new(pool.clone())),
         poll_repo: Arc::new(PgPollRepo::new(pool.clone())),
         account_repo: Arc::new(PgAccountRepo::new(pool.clone())),
