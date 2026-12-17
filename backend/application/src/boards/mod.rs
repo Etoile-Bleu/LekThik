@@ -5,6 +5,7 @@ mod field;
 mod label;
 mod list;
 mod members;
+mod notification;
 mod poll;
 mod workspace;
 
@@ -29,6 +30,9 @@ pub use list::{
 pub use members::{
     ChangeMemberRole, GetMyInvitation, InviteMember, ListMembers, ListMyInvitations,
     MembersOverview, RemoveMember, RespondToInvitation, RevokeInvitation,
+};
+pub use notification::{
+    ListNotifications, MarkAllNotificationsRead, MarkNotificationRead, NotifyMentions,
 };
 pub use poll::{VoteInPoll, WithdrawVote};
 pub use workspace::{CreateWorkspace, DeleteWorkspace, ListWorkspaces, RenameWorkspace};
