@@ -34,6 +34,7 @@ use crate::state::AppState;
         (name = "members", description = "Members of a workspace and their roles"),
         (name = "invitations", description = "Email invitations to join a workspace"),
         (name = "events", description = "Live change notifications"),
+        (name = "notifications", description = "Mentions waiting for the signed in user"),
         (name = "presence", description = "Who is on a board and on which card, right now"),
         (name = "templates", description = "Ready made workspaces and boards to start from"),
         (name = "calendar", description = "The .ics feed of a person's assigned cards"),
@@ -157,6 +158,9 @@ fn boards_router(state: AppState) -> OpenApiRouter<AppState> {
         .routes(routes!(get_my_invitation))
         .routes(routes!(accept_invitation))
         .routes(routes!(decline_invitation))
+        .routes(routes!(list_notifications))
+        .routes(routes!(mark_all_notifications_read))
+        .routes(routes!(mark_notification_read))
         .routes(routes!(stream_events))
         .layer(middleware::from_fn_with_state(state, notify_changes))
         .layer(DefaultBodyLimit::max(BOARDS_BODY_LIMIT_BYTES))
