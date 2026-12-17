@@ -16,6 +16,7 @@ mod list;
 mod locator;
 mod look;
 mod members;
+mod notification;
 mod poll;
 mod role;
 mod templates;
@@ -67,6 +68,10 @@ pub use list::{List, ListRepo, ListWithCards, WipLimit};
 pub use locator::{Located, Locator, Target};
 pub use look::{BoardAccent, BoardBackground, BoardLook};
 pub use members::{Member, MemberRepo};
+pub use notification::{
+    EXCERPT_CHARS, MAX_MENTIONS_PER_COMMENT, NOTIFICATIONS_LIMIT, Notification, NotificationInbox,
+    NotificationKind, NotificationRepo, excerpt_of, mentioned_usernames,
+};
 pub use poll::{PollCount, PollRepo, PollTally, PollVoters};
 pub use role::Role;
 pub use templates::{
@@ -97,6 +102,8 @@ pub use list::MockListRepo;
 pub use locator::MockLocator;
 #[cfg(feature = "test-utils")]
 pub use members::MockMemberRepo;
+#[cfg(feature = "test-utils")]
+pub use notification::MockNotificationRepo;
 #[cfg(feature = "test-utils")]
 pub use poll::MockPollRepo;
 #[cfg(feature = "test-utils")]
