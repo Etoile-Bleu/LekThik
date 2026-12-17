@@ -1,4 +1,4 @@
-use application::{AddComment, DeleteComment, EditComment, GetTimeline};
+use application::{AddComment, DeleteComment, EditComment, GetTimeline, NotifyMentions};
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
@@ -8,7 +8,23 @@ use uuid::Uuid;
 use crate::auth::AuthUser;
 use crate::boards_error::boards_error_response;
 use crate::dto::{CommentDto, CommentRequestDto, ErrorResponseDto, TimelineResponseDto};
+use crate::events::Change;
 use crate::state::AppState;
+
+async fn notify_mentions(state: &AppState, author_id: Uuid, comment: &domain::boards::Comment) {
+    let use_case = NotifyMentions::new(state.notification_repo.clone());
+
+    match use_case.execute(author_id, comment.id, &comment.body).await {
+        Ok(recipients) => {
+            for user_id in recipients {
+                state
+                    .events
+                    .publish(Change::Notifications { user_id }, None);
+            }
+        }
+        Err(error) => eprintln!("notifying mentions failed: {error}"),
+    }
+}
 
 #[utoipa::path(
     get,
@@ -68,7 +84,10 @@ pub async fn add_card_comment(
     let use_case = AddComment::new(state.comment_repo.clone());
 
     match use_case.execute(user_id, id, &payload.body).await {
-        Ok(comment) => (StatusCode::CREATED, Json(CommentDto::from(comment))).into_response(),
+        Ok(comment) => {
+            notify_mentions(&state, user_id, &comment).await;
+            (StatusCode::CREATED, Json(CommentDto::from(comment))).into_response()
+        }
         Err(error) => boards_error_response(error),
     }
 }
@@ -104,7 +123,10 @@ pub async fn edit_card_comment(
         .execute(user_id, id, comment_id, &payload.body)
         .await
     {
-        Ok(comment) => (StatusCode::OK, Json(CommentDto::from(comment))).into_response(),
+        Ok(comment) => {
+            notify_mentions(&state, user_id, &comment).await;
+            (StatusCode::OK, Json(CommentDto::from(comment))).into_response()
+        }
         Err(error) => boards_error_response(error),
     }
 }
