@@ -54,7 +54,7 @@ Most boards force one shape: a row of columns. LekThik lets the board take the s
 2. **Make a workspace**, invite people by email and give them a role: reader, writer, admin or owner. Start a board from a template (sprint planning, bug tracker, content calendar and more) or from nothing.
 3. **Lay it out.** Keep the classic row of columns, or switch to the **Canvas**, where lists and blocks are tiles on a 12 column grid. Drag them anywhere, one under another or side by side, resize them from the corner, or press **Fit** and let LekThik arrange them. The canvas layout is shared, so everyone sees the same one.
 4. **Write.** A card has assignees, a due date, coloured labels with a priority and a description in Markdown: tables, checklists, code, LaTeX formulas and Mermaid diagrams. An admin can add **custom fields** to a board (text, number, date, choice, checkbox or link, up to 30), fill them in on every card, show up to three on the card face, sort by them in the table and filter by the choices of a choice field.
-5. **Talk about it.** Every card has a timeline: comments written in Markdown with `@` mentions, and a short history of who moved it, renamed it, dated it, labelled it or assigned it. Authors edit and delete their own comments, admins can delete any, and a new comment appears for everyone at once.
+5. **Talk about it.** Every card has a timeline: comments written in Markdown with `@` mentions, and a short history of who moved it, renamed it, dated it, labelled it or assigned it. Authors edit and delete their own comments, admins can delete any, and a new comment appears for everyone at once. Mentioning a teammate with `@` puts a notification in their bell, live, with a link to the card.
 6. **Add blocks.** A calendar, an agenda, a counter, a progress ring, a note, a picture, a video or a link sit beside the lists and draw on the cards of the board.
 7. **See it four ways.** The same cards as columns, on a free canvas, in a sortable table or in a calendar of due dates.
 8. **Do it from the keyboard.** `Ctrl+K` jumps to anything and adds, moves, assigns or schedules without touching the mouse. `Ctrl+Z` undoes your last change on the board and `Ctrl+Y` (or `Ctrl+Shift+Z`) redoes it.
@@ -321,7 +321,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the git workflow, commit conventions 
 LekThik is built as part of the Simulated Professional Work program, to show that [ZamSync](https://github.com/Etoile-Bleu/ZamSync), an offline-first replication engine, can be added to a finished application. These are the honest edges today:
 
 - **Offline use and multi-site replication are not in yet.** That is what ZamSync is meant to add, and the backend is shaped to allow it.
-- **No notifications other than the live updates and invitation emails.** A mention highlights a name in a comment, it does not send anything to the person yet.
+- **Notifications are in the app only.** A mention reaches the person's bell while they are signed in, but no email or push message is sent yet.
 - **Ownership of a workspace cannot be transferred**, and a username cannot be edited.
 - **Searching is done from the command palette** over what is loaded: the open board, your assigned cards and your boards. There is no search across every card of every workspace.
 - **A pointer drag is checked in a real browser, but touch dragging on tablets has had less testing** than the keyboard and form alternatives.
