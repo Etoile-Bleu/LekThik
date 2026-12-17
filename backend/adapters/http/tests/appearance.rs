@@ -50,6 +50,7 @@ async fn preferences_default_then_persist_per_person() -> anyhow::Result<()> {
         "large_targets": true,
         "flat_backgrounds": true,
         "announce_changes": true,
+        "hide_presence": false,
         "card_display": {
             "labels": true, "due_date": true, "assignees": false,
             "description_marker": true, "description_preview": true
