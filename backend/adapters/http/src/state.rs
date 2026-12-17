@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use domain::boards::{
     BlockImageRepo, BoardRepo, CardRepo, CommentRepo, FieldRepo, ImageSanitizer, InvitationRepo,
-    LabelRepo, ListRepo, Locator, MemberRepo, PollRepo, WorkspaceRepo,
+    LabelRepo, ListRepo, Locator, MemberRepo, NotificationRepo, PollRepo, WorkspaceRepo,
 };
 use domain::{
     Mailer, PreferencesRepo, RememberTokenRepo, TokenIssuer, UserRepo, VerificationCodeRepo,
@@ -28,6 +28,7 @@ pub struct AppState {
     pub image_sanitizer: Arc<dyn ImageSanitizer>,
     pub card_repo: Arc<dyn CardRepo>,
     pub comment_repo: Arc<dyn CommentRepo>,
+    pub notification_repo: Arc<dyn NotificationRepo>,
     pub field_repo: Arc<dyn FieldRepo>,
     pub poll_repo: Arc<dyn PollRepo>,
     pub account_repo: Arc<dyn domain::AccountRepo>,

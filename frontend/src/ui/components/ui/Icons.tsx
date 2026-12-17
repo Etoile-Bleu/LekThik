@@ -171,6 +171,15 @@ export function MailIcon(props: IconProps) {
   );
 }
 
+export function BellIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M5 8a5 5 0 0 1 10 0c0 3.5 1.5 4.5 1.5 5.5h-13C3.5 12.5 5 11.5 5 8Z" />
+      <path d="M8.25 16.5a1.9 1.9 0 0 0 3.5 0" />
+    </Base>
+  );
+}
+
 export function LogOutIcon(props: IconProps) {
   return (
     <Base {...props}>

@@ -7,12 +7,13 @@ pub use boards::{
     CreateField, CreateLabel, CreateList, CreateWorkspace, DeleteBoard, DeleteCard, DeleteComment,
     DeleteField, DeleteFieldOption, DeleteLabel, DeleteList, DeleteWorkspace, DuplicateCard,
     DuplicatePanel, EditComment, GetBlockImage, GetBoard, GetCard, GetMyInvitation, GetTimeline,
-    InviteMember, ListMembers, ListMyCards, ListMyInvitations, ListWorkspaces, MembersOverview,
-    MoveCard, MoveList, NewOption, PanelPlacementInput, RemoveMember, RenameBoard, RenameList,
-    RenameWorkspace, RespondToInvitation, RevokeInvitation, SetBlockConfig, SetBlockImage,
-    SetBoardLayout, SetBoardLook, SetCardAssignees, SetCardBlocked, SetCardField, SetCardLabels,
-    SetDoneList, SetListWipLimit, UpdateCard, UpdateField, UpdateFieldOption, UpdateLabel,
-    VoteInPoll, WithdrawVote,
+    InviteMember, ListMembers, ListMyCards, ListMyInvitations, ListNotifications, ListWorkspaces,
+    MarkAllNotificationsRead, MarkNotificationRead, MembersOverview, MoveCard, MoveList, NewOption,
+    NotifyMentions, PanelPlacementInput, RemoveMember, RenameBoard, RenameList, RenameWorkspace,
+    RespondToInvitation, RevokeInvitation, SetBlockConfig, SetBlockImage, SetBoardLayout,
+    SetBoardLook, SetCardAssignees, SetCardBlocked, SetCardField, SetCardLabels, SetDoneList,
+    SetListWipLimit, UpdateCard, UpdateField, UpdateFieldOption, UpdateLabel, VoteInPoll,
+    WithdrawVote,
 };
 pub use preferences::{GetPreferences, SavePreferences};
 pub use user::{

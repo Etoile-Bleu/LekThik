@@ -6,6 +6,7 @@ import { applyAppearance, pickAppearance, watchSystemSettings } from '@lib/appea
 import { useCommandStore } from '@lib/commandStore';
 import { useFullscreenStore, watchFullscreen } from '@lib/fullscreenStore';
 import { useInvitationStore } from '@lib/invitationStore';
+import { useNotificationStore } from '@lib/notificationStore';
 import { usePrefsStore } from '@lib/prefsStore';
 import { startRealtime } from '@lib/realtime';
 import { useWorkspaceStore } from '@lib/workspaceStore';
@@ -13,6 +14,7 @@ import { useWorkspaceStore } from '@lib/workspaceStore';
 import { CommandPalette } from '../command/CommandPalette';
 import { useGlobalCommands } from '../command/useGlobalCommands';
 import { InvitationsButton } from '../collab/InvitationsButton';
+import { NotificationsButton } from '../notifications/NotificationsButton';
 import { LiveIndicator } from '../collab/LiveIndicator';
 import { MaximizeIcon, MenuIcon, MinimizeIcon, SearchIcon, SidebarIcon } from '../ui/Icons';
 import { Dialog } from '../ui/Dialog';
@@ -27,6 +29,7 @@ export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const loadWorkspaces = useWorkspaceStore((state) => state.load);
   const loadInvitations = useInvitationStore((state) => state.load);
+  const loadNotifications = useNotificationStore((state) => state.load);
   const loadPrefs = usePrefsStore((state) => state.load);
   const location = useLocation();
   useGlobalCommands();
@@ -54,9 +57,10 @@ export function AppShell() {
   useEffect(() => {
     void loadWorkspaces();
     void loadInvitations();
+    void loadNotifications();
     void loadPrefs();
     return startRealtime();
-  }, [loadWorkspaces, loadInvitations, loadPrefs]);
+  }, [loadWorkspaces, loadInvitations, loadNotifications, loadPrefs]);
 
   // "System" follows the device, so re-apply when the device changes its mind.
   useEffect(
@@ -120,6 +124,7 @@ export function AppShell() {
           <MaximizeIcon size={18} />
         </button>
         <LiveIndicator />
+        <NotificationsButton />
         <InvitationsButton />
         <UserMenu />
       </header>

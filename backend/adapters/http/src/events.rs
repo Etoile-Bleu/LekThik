@@ -28,9 +28,14 @@ const CLIENT_ID_MAX_LEN: usize = 64;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Change {
     /// Lists, cards or labels of a board changed.
-    Board { workspace_id: Uuid, board_id: Uuid },
+    Board {
+        workspace_id: Uuid,
+        board_id: Uuid,
+    },
     /// The workspace itself changed: name, boards.
-    Workspace { workspace_id: Uuid },
+    Workspace {
+        workspace_id: Uuid,
+    },
     /// Members or pending invitations changed. `user_id` is the person whose
     /// membership was added, changed or removed.
     Members {
@@ -38,12 +43,22 @@ pub enum Change {
         user_id: Option<Uuid>,
     },
     /// A new invitation reached, or left, this email address.
-    Invitations { email: String },
+    Invitations {
+        email: String,
+    },
     /// The list of workspaces of one user changed.
-    User { user_id: Uuid },
+    User {
+        user_id: Uuid,
+    },
+    Notifications {
+        user_id: Uuid,
+    },
     /// Somebody arrived on a board or on a card, or left. Only the places are told, never what
     /// the person is doing.
-    Presence { workspace_id: Uuid, board_id: Uuid },
+    Presence {
+        workspace_id: Uuid,
+        board_id: Uuid,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -69,6 +84,7 @@ impl ChangeEvent {
             Change::Members { .. } => "members",
             Change::Invitations { .. } => "invitations",
             Change::User { .. } => "workspaces",
+            Change::Notifications { .. } => "notifications",
             Change::Presence { .. } => "presence",
         }
     }
@@ -89,7 +105,9 @@ impl ChangeEvent {
                 user_id,
             } => (Some(*workspace_id), None, *user_id),
             Change::Invitations { .. } => (None, None, None),
-            Change::User { user_id } => (None, None, Some(*user_id)),
+            Change::User { user_id } | Change::Notifications { user_id } => {
+                (None, None, Some(*user_id))
+            }
         };
 
         Payload {
@@ -177,6 +195,7 @@ impl Connection {
                 true
             }
             Change::User { .. } => false,
+            Change::Notifications { user_id } => *user_id == self.user_id,
             Change::Invitations { email } => *email == self.email,
             Change::Board { workspace_id, .. }
             | Change::Presence { workspace_id, .. }
@@ -219,7 +238,7 @@ fn event_stream(connection: Connection) -> impl Stream<Item = Result<Event, Infa
     path = "/events",
     tag = "events",
     summary = "Stream live changes",
-    description = "Server-sent events telling the signed in user what changed in the workspaces they belong to (board, workspace, members, invitations, workspaces) so the client can refetch it. Events carry identifiers only. A resync event means some events were missed and everything should be refetched.",
+    description = "Server-sent events telling the signed in user what changed in the workspaces they belong to (board, workspace, members, invitations, workspaces, notifications) so the client can refetch it. Events carry identifiers only. A resync event means some events were missed and everything should be refetched.",
     responses(
         (status = 200, description = "text/event-stream"),
         (status = 401, body = ErrorResponseDto),

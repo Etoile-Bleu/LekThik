@@ -8,6 +8,7 @@ import { registerCardTools } from './tools/cards.js';
 import { registerLabelTools } from './tools/labels.js';
 import { registerListTools } from './tools/lists.js';
 import { registerMemberTools } from './tools/members.js';
+import { registerNotificationTools } from './tools/notifications.js';
 import { registerWorkspaceTools } from './tools/workspaces.js';
 
 const server = new McpServer({
@@ -25,6 +26,7 @@ registerListTools(server, client);
 registerCardTools(server, client);
 registerLabelTools(server, client);
 registerMemberTools(server, client);
+registerNotificationTools(server, client);
 
 async function main(): Promise<void> {
   const transport = new StdioServerTransport();

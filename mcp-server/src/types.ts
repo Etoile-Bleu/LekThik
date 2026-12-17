@@ -112,6 +112,24 @@ export interface MembersResponse {
   invitations: Invitation[];
 }
 
+export interface Notification {
+  id: string;
+  kind: 'mention';
+  actor: { id: string; username: string } | null;
+  card_id: string;
+  card_title: string;
+  board_id: string;
+  board_name: string;
+  excerpt: string;
+  created_at: string;
+  read: boolean;
+}
+
+export interface Inbox {
+  items: Notification[];
+  unread: number;
+}
+
 export interface BoardTemplate {
   id: string;
   name: string;
