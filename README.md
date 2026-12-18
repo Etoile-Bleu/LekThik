@@ -322,7 +322,7 @@ LekThik is built as part of the Simulated Professional Work program, to show tha
 
 - **Offline use and multi-site replication are not in yet.** That is what ZamSync is meant to add, and the backend is shaped to allow it.
 - **Notifications are in the app only.** A mention reaches the person's bell while they are signed in, but no email or push message is sent yet.
-- **Ownership of a workspace cannot be transferred**, and a username cannot be edited.
+- **A username cannot be edited.**
 - **Searching is done from the command palette** over what is loaded: the open board, your assigned cards and your boards. There is no search across every card of every workspace.
 - **A pointer drag is checked in a real browser, but touch dragging on tablets has had less testing** than the keyboard and form alternatives.
 
