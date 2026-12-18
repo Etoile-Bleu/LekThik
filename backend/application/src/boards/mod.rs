@@ -7,6 +7,7 @@ mod list;
 mod members;
 mod notification;
 mod poll;
+mod search;
 mod workspace;
 
 pub use board::{
@@ -35,4 +36,5 @@ pub use notification::{
     ListNotifications, MarkAllNotificationsRead, MarkNotificationRead, NotifyMentions,
 };
 pub use poll::{VoteInPoll, WithdrawVote};
+pub use search::SearchCards;
 pub use workspace::{CreateWorkspace, DeleteWorkspace, ListWorkspaces, RenameWorkspace};
