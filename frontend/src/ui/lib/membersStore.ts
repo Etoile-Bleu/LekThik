@@ -20,6 +20,7 @@ interface MembersState {
   revoke: (invitationId: string) => Promise<void>;
   changeRole: (userId: string, role: Role) => Promise<void>;
   remove: (userId: string) => Promise<boolean>;
+  transferOwnership: (userId: string) => Promise<boolean>;
 }
 
 export const useMembersStore = create<MembersState>((set, get) => {
@@ -87,6 +88,22 @@ export const useMembersStore = create<MembersState>((set, get) => {
         notifyError(error);
       }
       await fetchCurrent();
+    },
+
+    transferOwnership: async (userId) => {
+      const workspaceId = get().workspaceId;
+      if (!workspaceId) return false;
+      try {
+        await api.transferOwnership(workspaceId, userId);
+        notifySuccess('Ownership transferred. You are now an admin.');
+        await fetchCurrent();
+        void useWorkspaceStore.getState().load();
+        return true;
+      } catch (error) {
+        notifyError(error);
+        await fetchCurrent();
+        return false;
+      }
     },
 
     remove: async (userId) => {
