@@ -28,6 +28,12 @@ pub trait MemberRepo: Send + Sync {
         role: Role,
     ) -> Result<Member, BoardsError>;
     async fn remove(&self, workspace_id: Uuid, user_id: Uuid) -> Result<(), BoardsError>;
+    async fn transfer_ownership(
+        &self,
+        workspace_id: Uuid,
+        from_user_id: Uuid,
+        to_user_id: Uuid,
+    ) -> Result<(), BoardsError>;
     async fn workspace_ids_of(&self, user_id: Uuid) -> Result<Vec<Uuid>, BoardsError>;
 }
 
@@ -56,6 +62,17 @@ impl MemberRepo for Arc<dyn MemberRepo> {
 
     async fn remove(&self, workspace_id: Uuid, user_id: Uuid) -> Result<(), BoardsError> {
         self.as_ref().remove(workspace_id, user_id).await
+    }
+
+    async fn transfer_ownership(
+        &self,
+        workspace_id: Uuid,
+        from_user_id: Uuid,
+        to_user_id: Uuid,
+    ) -> Result<(), BoardsError> {
+        self.as_ref()
+            .transfer_ownership(workspace_id, from_user_id, to_user_id)
+            .await
     }
 
     async fn workspace_ids_of(&self, user_id: Uuid) -> Result<Vec<Uuid>, BoardsError> {
