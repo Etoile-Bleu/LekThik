@@ -6,6 +6,6 @@ mod overview;
 mod respond;
 
 pub use invite::InviteMember;
-pub use manage::{ChangeMemberRole, RemoveMember, RevokeInvitation};
+pub use manage::{ChangeMemberRole, RemoveMember, RevokeInvitation, TransferOwnership};
 pub use overview::{ListMembers, MembersOverview};
 pub use respond::{GetMyInvitation, ListMyInvitations, RespondToInvitation};
