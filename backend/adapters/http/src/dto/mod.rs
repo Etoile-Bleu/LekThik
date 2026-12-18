@@ -39,6 +39,7 @@ pub use list::{
 };
 pub use members::{
     ChangeRoleRequestDto, InvitationDto, InviteMemberRequestDto, MemberDto, MembersResponseDto,
+    TransferOwnershipRequestDto,
 };
 pub use name::{CreateNamedRequestDto, NameRequestDto};
 pub use notification::{NotificationDto, NotificationInboxDto};
