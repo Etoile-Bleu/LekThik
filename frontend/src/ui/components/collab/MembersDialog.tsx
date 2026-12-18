@@ -5,7 +5,14 @@ import { useAuthStore } from '@lib/authStore';
 import type { Role, Workspace } from '@lib/boardsApi';
 import type { Invitation, Member } from '@lib/collabApi';
 import { useMembersStore } from '@lib/membersStore';
-import { assignableRoles, canManage, canManageMember, ROLE_LABEL, ROLE_SUMMARY } from '@lib/roles';
+import {
+  assignableRoles,
+  canManage,
+  canManageMember,
+  canTransferOwnership,
+  ROLE_LABEL,
+  ROLE_SUMMARY,
+} from '@lib/roles';
 import { useWorkspaceStore } from '@lib/workspaceStore';
 
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -37,6 +44,7 @@ export function MembersDialog({ workspace, onClose }: MembersDialogProps) {
   const revoke = useMembersStore((state) => state.revoke);
   const changeRole = useMembersStore((state) => state.changeRole);
   const remove = useMembersStore((state) => state.remove);
+  const transferOwnership = useMembersStore((state) => state.transferOwnership);
   const loadWorkspaces = useWorkspaceStore((state) => state.load);
 
   const emailId = useId();
@@ -46,6 +54,7 @@ export function MembersDialog({ workspace, onClose }: MembersDialogProps) {
   const [sending, setSending] = useState(false);
   const [removing, setRemoving] = useState<Member | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [handingOver, setHandingOver] = useState<Member | null>(null);
 
   const workspaceId = workspace?.id ?? null;
 
@@ -186,6 +195,16 @@ export function MembersDialog({ workspace, onClose }: MembersDialogProps) {
                           </option>
                         ))}
                       </select>
+                      {canTransferOwnership(myRole) && (
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm members__make-owner"
+                          aria-label={`Make ${member.username} the owner`}
+                          onClick={() => setHandingOver(member)}
+                        >
+                          Make owner
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="icon-button members__remove"
@@ -273,6 +292,24 @@ export function MembersDialog({ workspace, onClose }: MembersDialogProps) {
           setRemoving(null);
           if (target) {
             await remove(target.user_id);
+          }
+        }}
+      />
+      <ConfirmDialog
+        open={handingOver !== null}
+        title="Make this person the owner?"
+        message={
+          handingOver
+            ? `${handingOver.username} will own ${workspace?.name ?? 'the workspace'} and be the only one who can delete it. You will become an admin, and only they can hand it back.`
+            : ''
+        }
+        confirmLabel="Transfer ownership"
+        onCancel={() => setHandingOver(null)}
+        onConfirm={async () => {
+          const target = handingOver;
+          setHandingOver(null);
+          if (target) {
+            await transferOwnership(target.user_id);
           }
         }}
       />

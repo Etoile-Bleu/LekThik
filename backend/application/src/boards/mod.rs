@@ -30,7 +30,7 @@ pub use list::{
 };
 pub use members::{
     ChangeMemberRole, GetMyInvitation, InviteMember, ListMembers, ListMyInvitations,
-    MembersOverview, RemoveMember, RespondToInvitation, RevokeInvitation,
+    MembersOverview, RemoveMember, RespondToInvitation, RevokeInvitation, TransferOwnership,
 };
 pub use notification::{
     ListNotifications, MarkAllNotificationsRead, MarkNotificationRead, NotifyMentions,

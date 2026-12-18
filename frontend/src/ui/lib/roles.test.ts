@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { assignableRoles, canDeleteWorkspace, canEdit, canManage, canManageMember } from './roles';
+import {
+  assignableRoles,
+  canDeleteWorkspace,
+  canEdit,
+  canManage,
+  canManageMember,
+  canTransferOwnership,
+} from './roles';
 
 describe('roles', () => {
   it('lets writers and above edit, and only admins and the owner manage', () => {
@@ -14,6 +21,12 @@ describe('roles', () => {
   it('only lets the owner delete the workspace', () => {
     expect(canDeleteWorkspace('owner')).toBe(true);
     expect(canDeleteWorkspace('admin')).toBe(false);
+  });
+
+  it('only lets the owner hand the workspace to someone else', () => {
+    expect(canTransferOwnership('owner')).toBe(true);
+    expect(canTransferOwnership('admin')).toBe(false);
+    expect(canTransferOwnership(undefined)).toBe(false);
   });
 
   it('only manages members ranked strictly below', () => {

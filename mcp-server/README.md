@@ -82,7 +82,7 @@ has: see [What is not covered](#what-is-not-covered).
 
 ## What it can do
 
-38 tools, grouped the way the web app itself is:
+39 tools, grouped the way the web app itself is:
 
 - **Account** — `whoami`.
 - **Workspaces** — `list_workspaces`, `create_workspace`, `rename_workspace`,
@@ -96,7 +96,7 @@ has: see [What is not covered](#what-is-not-covered).
 - **Cards** — `create_card`, `search_cards` (across every workspace you belong to), `get_card`, `update_card`, `move_card`, `duplicate_card`,
   `delete_card`, `set_card_labels`, `set_card_assignees`, `set_card_blocked`, `add_card_comment`.
 - **Labels** — `create_label`, `update_label`, `delete_label`.
-- **Members** — `list_members`, `invite_member`.
+- **Members** — `list_members`, `invite_member`, `transfer_workspace_ownership`.
 - **Notifications** — `list_notifications` (who mentioned you with @, with the card and an
   excerpt), `mark_notification_read`, `mark_all_notifications_read`.
 

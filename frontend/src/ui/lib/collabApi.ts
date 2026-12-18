@@ -69,6 +69,12 @@ export function removeMember(workspaceId: string, userId: string): Promise<void>
   return sendWithoutResult(`/api/workspaces/${workspaceId}/members/${userId}`, 'DELETE');
 }
 
+export function transferOwnership(workspaceId: string, userId: string): Promise<void> {
+  return sendWithoutResult(`/api/workspaces/${workspaceId}/transfer-ownership`, 'POST', {
+    user_id: userId,
+  });
+}
+
 export function fetchMyInvitations(): Promise<Invitation[]> {
   return send<Invitation[]>('/api/invitations', 'GET');
 }

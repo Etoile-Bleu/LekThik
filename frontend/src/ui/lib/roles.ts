@@ -28,6 +28,10 @@ export function canDeleteWorkspace(role: Role | undefined): boolean {
   return role === 'owner';
 }
 
+export function canTransferOwnership(role: Role | undefined): boolean {
+  return role === 'owner';
+}
+
 /** An actor only manages members strictly below their own rank. */
 export function canManageMember(actor: Role | undefined, target: Role): boolean {
   return actor !== undefined && canManage(actor) && RANK[actor] > RANK[target];

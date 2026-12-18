@@ -130,6 +130,10 @@
   font-size: 0.9rem;
 }
 
+.members__make-owner {
+  flex: none;
+}
+
 .members__remove:hover {
   color: var(--color-danger);
 }

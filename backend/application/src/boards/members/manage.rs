@@ -80,6 +80,41 @@ impl RemoveMember {
     }
 }
 
+pub struct TransferOwnership {
+    members: Arc<dyn MemberRepo>,
+}
+
+impl TransferOwnership {
+    pub fn new(members: Arc<dyn MemberRepo>) -> Self {
+        Self { members }
+    }
+
+    pub async fn execute(
+        &self,
+        user_id: Uuid,
+        workspace_id: Uuid,
+        new_owner_id: Uuid,
+    ) -> Result<(), BoardsError> {
+        let actor = role_of_actor(self.members.as_ref(), workspace_id, user_id).await?;
+        if actor != Role::Owner {
+            return Err(BoardsError::Forbidden);
+        }
+        if new_owner_id == user_id {
+            return Err(BoardsError::Invalid(
+                "you already own this workspace".to_string(),
+            ));
+        }
+        self.members
+            .role_of(workspace_id, new_owner_id)
+            .await?
+            .ok_or(BoardsError::NotFound)?;
+
+        self.members
+            .transfer_ownership(workspace_id, user_id, new_owner_id)
+            .await
+    }
+}
+
 pub struct RevokeInvitation {
     members: Arc<dyn MemberRepo>,
     invitations: Arc<dyn InvitationRepo>,
@@ -134,6 +169,71 @@ mod tests {
             role,
             joined_at: "2026-10-22T10:00:00Z".to_string(),
         }
+    }
+
+    #[tokio::test]
+    async fn the_owner_hands_the_workspace_to_a_member() {
+        let (owner, friend, workspace) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+        let mut members = MockMemberRepo::new();
+        members.expect_role_of().returning(move |_, user| {
+            Ok(if user == owner {
+                Some(Role::Owner)
+            } else {
+                Some(Role::Writer)
+            })
+        });
+        members
+            .expect_transfer_ownership()
+            .times(1)
+            .withf(move |w, from, to| (*w, *from, *to) == (workspace, owner, friend))
+            .returning(|_, _, _| Ok(()));
+
+        let result = TransferOwnership::new(Arc::new(members))
+            .execute(owner, workspace, friend)
+            .await;
+
+        assert_eq!(result, Ok(()));
+    }
+
+    #[tokio::test]
+    async fn nobody_but_the_owner_hands_a_workspace_over() {
+        for actor_role in [Role::Admin, Role::Writer, Role::Reader] {
+            let actor = Uuid::new_v4();
+            let members = members_with(actor_role, Some(Role::Writer), actor);
+
+            let result = TransferOwnership::new(Arc::new(members))
+                .execute(actor, Uuid::new_v4(), Uuid::new_v4())
+                .await;
+
+            assert_eq!(result, Err(BoardsError::Forbidden), "{actor_role:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_owner_cannot_hand_it_to_themselves_or_to_a_stranger() {
+        let owner = Uuid::new_v4();
+
+        let to_self = TransferOwnership::new(Arc::new(members_with(Role::Owner, None, owner)))
+            .execute(owner, Uuid::new_v4(), owner)
+            .await;
+        let to_stranger = TransferOwnership::new(Arc::new(members_with(Role::Owner, None, owner)))
+            .execute(owner, Uuid::new_v4(), Uuid::new_v4())
+            .await;
+
+        assert!(matches!(to_self, Err(BoardsError::Invalid(_))));
+        assert_eq!(to_stranger, Err(BoardsError::NotFound));
+    }
+
+    #[tokio::test]
+    async fn an_outsider_learns_nothing_about_the_workspace() {
+        let mut members = MockMemberRepo::new();
+        members.expect_role_of().returning(|_, _| Ok(None));
+
+        let result = TransferOwnership::new(Arc::new(members))
+            .execute(Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4())
+            .await;
+
+        assert_eq!(result, Err(BoardsError::NotFound));
     }
 
     #[tokio::test]

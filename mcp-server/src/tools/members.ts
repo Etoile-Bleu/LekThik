@@ -3,7 +3,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import type { LekThikClient } from '../client.js';
 import type { MembersResponse } from '../types.js';
-import { json } from './helpers.js';
+import { json, ok } from './helpers.js';
 
 export function registerMemberTools(server: McpServer, client: LekThikClient): void {
   server.registerTool(
@@ -38,5 +38,25 @@ export function registerMemberTools(server: McpServer, client: LekThikClient): v
     },
     async ({ workspace_id, email, role }) =>
       json(await client.request('POST', `/workspaces/${workspace_id}/invitations`, { email, role }))
+  );
+
+  server.registerTool(
+    'transfer_workspace_ownership',
+    {
+      title: 'Hand a workspace to another member',
+      description:
+        'Makes another member the owner of a workspace. Only the current owner can do this, and ' +
+        'the owner then becomes an admin, so only the new owner can hand it back. The new owner ' +
+        'must already be a member (see list_members for the user ids).',
+      inputSchema: {
+        workspace_id: z.string().uuid().describe('The workspace to hand over.'),
+        user_id: z.string().uuid().describe('The member who becomes the owner.'),
+      },
+      annotations: { destructiveHint: true, idempotentHint: false, openWorldHint: false },
+    },
+    async ({ workspace_id, user_id }) => {
+      await client.request('POST', `/workspaces/${workspace_id}/transfer-ownership`, { user_id });
+      return ok(`Workspace ${workspace_id} now belongs to ${user_id}.`);
+    }
   );
 }
