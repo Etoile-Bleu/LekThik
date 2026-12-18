@@ -153,6 +153,7 @@ fn boards_router(state: AppState) -> OpenApiRouter<AppState> {
         .routes(routes!(update_label, delete_label))
         .routes(routes!(list_members))
         .routes(routes!(change_member_role, remove_member))
+        .routes(routes!(transfer_ownership))
         .routes(routes!(invite_member))
         .routes(routes!(revoke_invitation))
         .routes(routes!(list_my_invitations))
