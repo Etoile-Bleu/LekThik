@@ -112,6 +112,18 @@ export interface MembersResponse {
   invitations: Invitation[];
 }
 
+export interface SearchHit {
+  card_id: string;
+  title: string;
+  snippet: string;
+  matched_in: 'title' | 'description' | 'comment';
+  list_name: string;
+  board_id: string;
+  board_name: string;
+  workspace_id: string;
+  workspace_name: string;
+}
+
 export interface Notification {
   id: string;
   kind: 'mention';

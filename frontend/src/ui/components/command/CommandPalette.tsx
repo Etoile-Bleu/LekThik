@@ -21,6 +21,7 @@ import {
   useCommandStore,
 } from '@lib/commandStore';
 import { fuzzyMatch, highlightRuns } from '@lib/fuzzy';
+import { useSearchStore } from '@lib/searchStore';
 import { notifyError, notifySuccess } from '@lib/toastStore';
 
 import { ChevronRightIcon, CornerDownLeftIcon, SearchIcon } from '../ui/Icons';
@@ -68,6 +69,7 @@ function Highlighted({ text, indexes }: { text: string; indexes: number[] }) {
 export function CommandPalette() {
   const open = useCommandStore((state) => state.open);
   const sources = useCommandStore((state) => state.sources);
+  const found = useSearchStore((state) => state.hits);
   const close = useCommandStore((state) => state.closePalette);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -101,6 +103,14 @@ export function CommandPalette() {
       dialog.close();
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open || pending) {
+      useSearchStore.getState().clear();
+      return;
+    }
+    useSearchStore.getState().search(query);
+  }, [open, pending, query]);
 
   const step: CommandStep | null = pending
     ? (pending.command.steps?.[pending.answers.length] ?? null)
@@ -139,7 +149,7 @@ export function CommandPalette() {
     }));
     // The functions below only read state that is part of these dependencies.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, query, pending, step, recent, sources]);
+  }, [open, query, pending, step, recent, sources, found]);
 
   // One heading per group, in the order of the best match of each, and the rows follow the headings.
   const { groups, rows } = useMemo(() => {

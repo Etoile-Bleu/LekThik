@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import type { LekThikClient } from '../client.js';
-import type { Card } from '../types.js';
+import type { Card, SearchHit } from '../types.js';
 import { json, ok } from './helpers.js';
 
 export function registerCardTools(server: McpServer, client: LekThikClient): void {
@@ -21,6 +21,24 @@ export function registerCardTools(server: McpServer, client: LekThikClient): voi
     },
     async ({ list_id, title }) =>
       json(await client.request('POST', `/lists/${list_id}/cards`, { title }))
+  );
+
+  server.registerTool(
+    'search_cards',
+    {
+      title: 'Search cards in every workspace',
+      description:
+        'Finds cards whose title, description or comments contain some text, across every ' +
+        'workspace you belong to. Title matches come first, then description, then comments, ' +
+        'at most 20. Each result gives the card id (use it with get_card), the board and the ' +
+        'workspace it is on, and a snippet around the match.',
+      inputSchema: {
+        text: z.string().trim().min(2).max(100).describe('What to look for, at least 2 characters.'),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ text }) =>
+      json(await client.request<SearchHit[]>('GET', `/search?q=${encodeURIComponent(text)}`))
   );
 
   server.registerTool(

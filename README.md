@@ -140,6 +140,7 @@ The first Rust build takes a couple of minutes because the cargo cache starts em
 - **Jump** to a board, a card, a settings page or one of the cards assigned to you.
 - **Act**: add a card, a list or a block, move a card to another list, set a due date by typing `tomorrow`, `friday`, `+3d` or `2026-03-14`, assign a card to yourself, rename, filter, switch view, fit the layout, change the theme.
 - **Ask**: an action that needs details asks one question at a time, with the trail shown above the field. `Backspace` on an empty field and `Esc` step back.
+- **Search every card**: type two letters or more and the palette also lists cards from all your workspaces whose title, description or comments contain them, and opens the one you pick.
 - **Find fast**: a fuzzy search that ignores case and accents, highlights what matched, remembers the commands you used last (in this browser only) and offers readers only what they may do.
 
 ![The command palette: Ctrl+K, add a card to a list in three steps, then set a due date by typing friday](docs/assets/palette.gif)
@@ -323,7 +324,6 @@ LekThik is built as part of the Simulated Professional Work program, to show tha
 - **Offline use and multi-site replication are not in yet.** That is what ZamSync is meant to add, and the backend is shaped to allow it.
 - **Notifications are in the app only.** A mention reaches the person's bell while they are signed in, but no email or push message is sent yet.
 - **A username cannot be edited.**
-- **Searching is done from the command palette** over what is loaded: the open board, your assigned cards and your boards. There is no search across every card of every workspace.
 - **A pointer drag is checked in a real browser, but touch dragging on tablets has had less testing** than the keyboard and form alternatives.
 
 ## License
