@@ -1,6 +1,7 @@
 import type { NavigateFunction } from 'react-router-dom';
 
 import type { AssignedCard, Workspace } from '@lib/boardsApi';
+import type { SearchHit } from '@lib/searchApi';
 import type { Command } from '@lib/commandStore';
 import type { Preferences, Theme } from '@lib/prefs';
 import { useFullscreenStore } from '@lib/fullscreenStore';
@@ -13,6 +14,7 @@ import {
   MinimizeIcon,
   PaletteIcon,
   PlusIcon,
+  SearchIcon,
   SettingsIcon,
   UsersIcon,
 } from '../ui/Icons';
@@ -20,6 +22,8 @@ import {
 interface GlobalContext {
   workspaces: Workspace[];
   myCards: AssignedCard[];
+  searchHits: SearchHit[];
+  searchText: string;
   prefs: Preferences;
   navigate: NavigateFunction;
   updatePrefs: (changes: Partial<Omit<Preferences, 'boards'>>) => void;
@@ -207,6 +211,24 @@ export function globalCommands(context: GlobalContext): Command[] {
       icon: <CheckCircleIcon size={16} />,
       searchOnly: true,
       run: () => navigate(`/b/${card.board_id}?card=${card.id}`),
+    });
+  }
+
+  const mineIds = new Set(myCards.map((card) => card.id));
+  for (const hit of context.searchHits) {
+    if (mineIds.has(hit.card_id)) continue;
+    commands.push({
+      id: `found:${hit.card_id}`,
+      title: hit.title,
+      group: 'Across workspaces',
+      hint:
+        hit.matched_in === 'title'
+          ? `${hit.board_name} · ${hit.workspace_name}`
+          : `${hit.board_name}: ${hit.snippet}`,
+      keywords: [context.searchText],
+      icon: <SearchIcon size={16} />,
+      searchOnly: true,
+      run: () => navigate(`/b/${hit.board_id}?card=${hit.card_id}`),
     });
   }
 
