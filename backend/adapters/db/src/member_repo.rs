@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use domain::boards::{BoardsError, Member, MemberRepo, Role};
+use domain::boards::{BoardsError, MAX_WORKSPACES_PER_USER, Member, MemberRepo, Role};
 use sqlx::postgres::PgRow;
 use sqlx::{PgPool, Row};
 use uuid::Uuid;
@@ -128,6 +128,80 @@ impl MemberRepo for PgMemberRepo {
         .execute(&mut *transaction)
         .await
         .map_err(repository_error)?;
+
+        transaction.commit().await.map_err(repository_error)?;
+
+        Ok(())
+    }
+
+    async fn transfer_ownership(
+        &self,
+        workspace_id: Uuid,
+        from_user_id: Uuid,
+        to_user_id: Uuid,
+    ) -> Result<(), BoardsError> {
+        let mut transaction = self.pool.begin().await.map_err(repository_error)?;
+
+        let current_owner: Option<Uuid> =
+            sqlx::query_scalar("SELECT owner_id FROM workspaces WHERE id = $1 FOR UPDATE")
+                .bind(workspace_id)
+                .fetch_optional(&mut *transaction)
+                .await
+                .map_err(repository_error)?;
+        match current_owner {
+            None => return Err(BoardsError::NotFound),
+            Some(owner) if owner != from_user_id => return Err(BoardsError::Forbidden),
+            Some(_) => {}
+        }
+
+        sqlx::query("SELECT id FROM users WHERE id = $1 FOR UPDATE")
+            .bind(to_user_id)
+            .fetch_optional(&mut *transaction)
+            .await
+            .map_err(repository_error)?
+            .ok_or(BoardsError::NotFound)?;
+
+        let owned: i64 = sqlx::query_scalar("SELECT count(*) FROM workspaces WHERE owner_id = $1")
+            .bind(to_user_id)
+            .fetch_one(&mut *transaction)
+            .await
+            .map_err(repository_error)?;
+        if owned >= MAX_WORKSPACES_PER_USER {
+            return Err(BoardsError::LimitReached("workspaces"));
+        }
+
+        let demoted = sqlx::query(
+            "UPDATE workspace_members SET role = 'admin' \
+             WHERE workspace_id = $1 AND user_id = $2 AND role = 'owner'",
+        )
+        .bind(workspace_id)
+        .bind(from_user_id)
+        .execute(&mut *transaction)
+        .await
+        .map_err(repository_error)?;
+        if demoted.rows_affected() == 0 {
+            return Err(BoardsError::Forbidden);
+        }
+
+        let promoted = sqlx::query(
+            "UPDATE workspace_members SET role = 'owner' \
+             WHERE workspace_id = $1 AND user_id = $2 AND role <> 'owner'",
+        )
+        .bind(workspace_id)
+        .bind(to_user_id)
+        .execute(&mut *transaction)
+        .await
+        .map_err(repository_error)?;
+        if promoted.rows_affected() == 0 {
+            return Err(BoardsError::NotFound);
+        }
+
+        sqlx::query("UPDATE workspaces SET owner_id = $2 WHERE id = $1")
+            .bind(workspace_id)
+            .bind(to_user_id)
+            .execute(&mut *transaction)
+            .await
+            .map_err(repository_error)?;
 
         transaction.commit().await.map_err(repository_error)?;
 
