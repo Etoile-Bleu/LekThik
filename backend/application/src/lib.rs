@@ -10,10 +10,10 @@ pub use boards::{
     InviteMember, ListMembers, ListMyCards, ListMyInvitations, ListNotifications, ListWorkspaces,
     MarkAllNotificationsRead, MarkNotificationRead, MembersOverview, MoveCard, MoveList, NewOption,
     NotifyMentions, PanelPlacementInput, RemoveMember, RenameBoard, RenameList, RenameWorkspace,
-    RespondToInvitation, RevokeInvitation, SetBlockConfig, SetBlockImage, SetBoardLayout,
-    SetBoardLook, SetCardAssignees, SetCardBlocked, SetCardField, SetCardLabels, SetDoneList,
-    SetListWipLimit, UpdateCard, UpdateField, UpdateFieldOption, UpdateLabel, VoteInPoll,
-    WithdrawVote,
+    RespondToInvitation, RevokeInvitation, SearchCards, SetBlockConfig, SetBlockImage,
+    SetBoardLayout, SetBoardLook, SetCardAssignees, SetCardBlocked, SetCardField, SetCardLabels,
+    SetDoneList, SetListWipLimit, UpdateCard, UpdateField, UpdateFieldOption, UpdateLabel,
+    VoteInPoll, WithdrawVote,
 };
 pub use preferences::{GetPreferences, SavePreferences};
 pub use user::{
