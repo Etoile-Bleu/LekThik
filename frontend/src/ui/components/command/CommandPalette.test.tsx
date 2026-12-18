@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAnnouncer } from '@lib/announcer';
 import { type Command, useCommandStore } from '@lib/commandStore';
+import { useSearchStore } from '@lib/searchStore';
 import { useToastStore } from '@lib/toastStore';
 
 import { CommandPalette } from './CommandPalette';
@@ -79,6 +80,23 @@ describe('CommandPalette', () => {
 
   afterEach(() => {
     act(() => useCommandStore.setState({ open: false, sources: new Map() }));
+  });
+
+  it('asks the server to search while typing, and forgets the answers when it closes', () => {
+    const original = useSearchStore.getState();
+    const search = vi.fn();
+    const clear = vi.fn();
+    useSearchStore.setState({ search, clear });
+    render(<CommandPalette />);
+    const input = openPalette();
+
+    type(input, 'login');
+    expect(search).toHaveBeenLastCalledWith('login');
+
+    clear.mockClear();
+    act(() => useCommandStore.getState().closePalette());
+    expect(clear).toHaveBeenCalled();
+    useSearchStore.setState({ search: original.search, clear: original.clear });
   });
 
   it('opens on request with the field focused and the suggestions listed', () => {
