@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMyCardsStore } from '@lib/myCardsStore';
 import { useCommandSource, useCommandStore } from '@lib/commandStore';
 import { usePrefsStore } from '@lib/prefsStore';
+import { useSearchStore } from '@lib/searchStore';
 import { useWorkspaceStore } from '@lib/workspaceStore';
 import { useEffect } from 'react';
 
@@ -21,6 +22,8 @@ export function useGlobalCommands(): void {
     globalCommands({
       workspaces: useWorkspaceStore.getState().workspaces,
       myCards: useMyCardsStore.getState().cards,
+      searchHits: useSearchStore.getState().hits,
+      searchText: useSearchStore.getState().query,
       prefs: usePrefsStore.getState().prefs,
       navigate,
       updatePrefs: usePrefsStore.getState().update,

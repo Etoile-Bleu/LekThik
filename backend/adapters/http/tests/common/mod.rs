@@ -8,8 +8,8 @@ use std::sync::{Arc, Mutex};
 use adapters_db::{
     PgAccountRepo, PgBlockImageRepo, PgBoardRepo, PgCardRepo, PgCommentRepo, PgFieldRepo,
     PgInvitationRepo, PgLabelRepo, PgListRepo, PgLocator, PgMemberRepo, PgNotificationRepo,
-    PgPollRepo, PgPreferencesRepo, PgRememberTokenRepo, PgUserRepo, PgVerificationCodeRepo,
-    PgWorkspaceRepo,
+    PgPollRepo, PgPreferencesRepo, PgRememberTokenRepo, PgSearchRepo, PgUserRepo,
+    PgVerificationCodeRepo, PgWorkspaceRepo,
 };
 use adapters_image::ImageCrateSanitizer;
 use async_trait::async_trait;
@@ -260,6 +260,7 @@ pub async fn spawn_app_with_mailer() -> anyhow::Result<(
         card_repo: Arc::new(PgCardRepo::new(pool.clone())),
         comment_repo: Arc::new(PgCommentRepo::new(pool.clone())),
         notification_repo: Arc::new(PgNotificationRepo::new(pool.clone())),
+        search_repo: Arc::new(PgSearchRepo::new(pool.clone())),
         field_repo: Arc::new(PgFieldRepo::new(pool.clone())),
         poll_repo: Arc::new(PgPollRepo::new(pool.clone())),
         account_repo: Arc::new(PgAccountRepo::new(pool.clone())),

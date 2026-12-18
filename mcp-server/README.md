@@ -82,7 +82,7 @@ has: see [What is not covered](#what-is-not-covered).
 
 ## What it can do
 
-37 tools, grouped the way the web app itself is:
+38 tools, grouped the way the web app itself is:
 
 - **Account** — `whoami`.
 - **Workspaces** — `list_workspaces`, `create_workspace`, `rename_workspace`,
@@ -93,7 +93,7 @@ has: see [What is not covered](#what-is-not-covered).
 - **Lists and blocks** — `create_list`, `create_block` (calendar, agenda, note, counter,
   progress, overdue, chart, snippet, table, clocks or timer), `set_block_config`, `rename_list`,
   `delete_list`, `move_list`, `set_wip_limit`.
-- **Cards** — `create_card`, `get_card`, `update_card`, `move_card`, `duplicate_card`,
+- **Cards** — `create_card`, `search_cards` (across every workspace you belong to), `get_card`, `update_card`, `move_card`, `duplicate_card`,
   `delete_card`, `set_card_labels`, `set_card_assignees`, `set_card_blocked`, `add_card_comment`.
 - **Labels** — `create_label`, `update_label`, `delete_label`.
 - **Members** — `list_members`, `invite_member`.

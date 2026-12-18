@@ -9,6 +9,7 @@ mod members;
 mod name;
 mod notification;
 mod poll;
+mod search;
 mod template;
 mod user;
 mod workspace;
@@ -43,6 +44,7 @@ pub use members::{
 pub use name::{CreateNamedRequestDto, NameRequestDto};
 pub use notification::{NotificationDto, NotificationInboxDto};
 pub use poll::{PollCountDto, PollTallyDto, PollVotersDto, VoteRequestDto};
+pub use search::SearchHitDto;
 pub use template::{
     BoardTemplateDto, TemplateCardDto, TemplateLabelDto, TemplateListDto, TemplatesResponseDto,
     WorkspaceTemplateDto,

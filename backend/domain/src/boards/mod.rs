@@ -19,6 +19,7 @@ mod members;
 mod notification;
 mod poll;
 mod role;
+mod search;
 mod templates;
 mod text;
 mod web_url;
@@ -74,6 +75,10 @@ pub use notification::{
 };
 pub use poll::{PollCount, PollRepo, PollTally, PollVoters};
 pub use role::Role;
+pub use search::{
+    SEARCH_LIMIT, SEARCH_MAX_CHARS, SEARCH_MIN_CHARS, SearchHit, SearchMatch, SearchQuery,
+    SearchRepo, snippet_around,
+};
 pub use templates::{
     BoardTemplate, TemplateCard, TemplateCategory, TemplateLabel, TemplateList, WorkspaceTemplate,
     board_template, board_templates, workspace_template, workspace_templates,
@@ -106,5 +111,7 @@ pub use members::MockMemberRepo;
 pub use notification::MockNotificationRepo;
 #[cfg(feature = "test-utils")]
 pub use poll::MockPollRepo;
+#[cfg(feature = "test-utils")]
+pub use search::MockSearchRepo;
 #[cfg(feature = "test-utils")]
 pub use workspace::MockWorkspaceRepo;

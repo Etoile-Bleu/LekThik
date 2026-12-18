@@ -112,6 +112,7 @@ fn boards_router(state: AppState) -> OpenApiRouter<AppState> {
         .routes(routes!(get_current_user))
         .routes(routes!(get_preferences, save_preferences))
         .routes(routes!(list_my_cards))
+        .routes(routes!(search_cards))
         .routes(routes!(
             get_calendar_token,
             regenerate_calendar_token,
