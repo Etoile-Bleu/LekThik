@@ -86,6 +86,11 @@ pub struct InviteMemberRequestDto {
     pub role: String,
 }
 
+#[derive(Deserialize, ToSchema)]
+pub struct TransferOwnershipRequestDto {
+    pub user_id: Uuid,
+}
+
 #[derive(Deserialize, Validate, ToSchema)]
 pub struct ChangeRoleRequestDto {
     #[validate(length(min = 1, max = 16))]
