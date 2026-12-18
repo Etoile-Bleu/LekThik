@@ -12,8 +12,8 @@ pub use boards::{
     NotifyMentions, PanelPlacementInput, RemoveMember, RenameBoard, RenameList, RenameWorkspace,
     RespondToInvitation, RevokeInvitation, SetBlockConfig, SetBlockImage, SetBoardLayout,
     SetBoardLook, SetCardAssignees, SetCardBlocked, SetCardField, SetCardLabels, SetDoneList,
-    SetListWipLimit, UpdateCard, UpdateField, UpdateFieldOption, UpdateLabel, VoteInPoll,
-    WithdrawVote,
+    SetListWipLimit, TransferOwnership, UpdateCard, UpdateField, UpdateFieldOption, UpdateLabel,
+    VoteInPoll, WithdrawVote,
 };
 pub use preferences::{GetPreferences, SavePreferences};
 pub use user::{
