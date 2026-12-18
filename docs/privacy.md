@@ -166,8 +166,8 @@ limited to a few requests an hour.
 typed again. Then the login, preferences, memberships, assignments, poll votes and any invitations
 it sent are removed. Comments and history lines written stay for the team, without an author. A
 workspace you own alone is deleted with the account. A workspace you own that other people still use
-blocks the deletion until you choose to delete it too, because ownership cannot be transferred yet;
-the dialog lists them and asks. The session cookie is cleared, but a copy of a signed token stays
+blocks the deletion until you hand it to another member or choose to delete it too; the dialog
+lists them and asks. The session cookie is cleared, but a copy of a signed token stays
 accepted by the server until it expires, and it matches no account any more, so it opens nothing.
 
 ## Security measures
