@@ -125,6 +125,29 @@ describe('MembersDialog', () => {
     expect(screen.getByRole('button', { name: /Leave workspace/ })).toBeInTheDocument();
   });
 
+  it('lets only the owner hand the workspace over, after a confirmation', async () => {
+    vi.mocked(collab.fetchMembers).mockResolvedValue(overview('owner'));
+    vi.mocked(collab.transferOwnership).mockResolvedValue(undefined);
+
+    renderDialog({ ...workspace, role: 'owner' });
+    await screen.findByText('wen');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Make wen the owner' }));
+    expect(collab.transferOwnership).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: 'Transfer ownership' }));
+
+    await waitFor(() => expect(collab.transferOwnership).toHaveBeenCalledWith('w1', 'u-w'));
+  });
+
+  it('never offers to make someone owner to an admin', async () => {
+    vi.mocked(collab.fetchMembers).mockResolvedValue(overview('admin'));
+
+    renderDialog();
+    await screen.findByText('wen');
+
+    expect(screen.queryByRole('button', { name: /Make owner/ })).not.toBeInTheDocument();
+  });
+
   it('does not offer to leave to the owner', async () => {
     vi.mocked(collab.fetchMembers).mockResolvedValue(overview('owner'));
 
